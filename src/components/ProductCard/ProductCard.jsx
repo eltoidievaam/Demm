@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ShoppingCart, Plus, Minus, X, Filter } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+
 
 const products = [
     {
@@ -41,7 +43,7 @@ const products = [
     {
         id: 4,
         name: "Кухонная мойка FRANKE Mythos MTG 651",
-        image: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=400&h=300&fit=crop&crop=focalpoint&fp-x=0.7&fp-y=0.3",
+        image: "https://image.ceneostatic.pl/data/products/17757078/eb79fc23-9fe5-4f51-804a-6cbe660930ff_i-franke-mythos-mtg-651-100.jpg",
         price: 16400,
         oldPrice: 18200,
         isNew: true,
@@ -77,7 +79,7 @@ const products = [
     {
         id: 7,
         name: "Унитаз подвесной GEBERIT Acanto",
-        image: "https://images.unsplash.com/photo-1605117882932-f9e32b03fea9?w=400&h=300&fit=crop&crop=focalpoint&fp-x=0.2&fp-y=0.6",
+        image: "https://creto.ru/upload/resize_cache/iblock/21b/rhv4oazrc1jhhke8i4ect330683jfnho/460_460_1/Sreto-Cer-C6-1806_Cer_S6P.jpg",
         price: 28500,
         oldPrice: 31200,
         isNew: false,
@@ -137,7 +139,7 @@ const products = [
     {
         id: 12,
         name: "Зеркальный шкафчик VILLEROY & BOCH My View",
-        image: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&h=300&fit=crop&crop=center",
+        image: "https://www.aquamir.ru/images/catalog/124941.jpg",
         price: 24800,
         oldPrice: 27500,
         isNew: true,
@@ -194,8 +196,6 @@ const products = [
         category: "Душевые системы",
         description: "Ручной душ с тремя режимами струи и технологией PowderRain"
     },
-
-    // Душевые стойки
     {
         id: 17,
         name: "Душевая стойка GROHE Euphoria System",
@@ -256,8 +256,6 @@ const products = [
         category: "Душевые стойки",
         description: "Элегантная душевая стойка с дождевой лейкой"
     },
-
-    // Излив
     {
         id: 22,
         name: "Излив для ванны GROHE Lineare",
@@ -318,8 +316,6 @@ const products = [
         category: "Излив",
         description: "Дизайнерский каскадный излив от Philippe Starck"
     },
-
-    // Аксессуары
     {
         id: 27,
         name: "Полотенцесушитель ZEHNDER Charleston",
@@ -416,8 +412,6 @@ const products = [
         category: "Аксессуары",
         description: "Стеклянный стакан с хромированным держателем"
     },
-
-    // Мойки
     {
         id: 35,
         name: "Кухонная мойка FRANKE Mythos MTG 651",
@@ -454,8 +448,6 @@ const products = [
         category: "Мойки",
         description: "Накладная раковина из тонкой керамики с глянцевым покрытием"
     },
-
-    // Унитазы
     {
         id: 38,
         name: "Унитаз подвесной GEBERIT Acanto",
@@ -480,8 +472,6 @@ const products = [
         category: "Унитазы",
         description: "Современное подвесное биде с гигиеническим покрытием"
     },
-
-    // Ванны
     {
         id: 40,
         name: "Ванна акриловая VILLEROY & BOCH Libra",
@@ -496,12 +486,53 @@ const products = [
     }
 ];
 
-export default function ProductCard({ searchQuery = '' }) {
+export default function ProductCard({ searchQuery = '',
+
+}) {
     const [cart, setCart] = useState([]);
-    const [quantities, setQuantities] = useState({});
+
     const [selectedCategory, setSelectedCategory] = useState('Все товары');
     const [showCart, setShowCart] = useState(false);
     const [isMobile, setIsMobile] = useState(false);
+
+    const location = useLocation();
+    const [quantities, setQuantities] = useState({});
+    const addToCart = (product) => {
+        const existingItem = cart.find(item => item.id === product.id);
+        const quantityToAdd = quantities[product.id] || 1;
+
+        if (existingItem) {
+            setCart(cart.map(item =>
+                item.id === product.id
+                    ? { ...item, quantity: item.quantity + quantityToAdd }
+                    : item
+            ));
+        } else {
+            setCart([...cart, { ...product, quantity: quantityToAdd }]);
+        }
+    };
+
+
+
+
+
+
+    useEffect(() => {
+        if (location.state?.selectedCategory) {
+            setSelectedCategory(location.state.selectedCategory);
+        }
+
+
+        if (location.state?.showSaleOnly) {
+            setSelectedCategory('Все товары');
+        }
+
+
+        window.scrollTo(0, 0);
+    }, [location.state]);
+
+
+
 
     const categories = ['Все товары', 'Смесители', 'Душевые системы', 'Мойки', 'Унитазы', 'Аксессуары'];
 
@@ -513,46 +544,41 @@ export default function ProductCard({ searchQuery = '' }) {
         window.addEventListener('resize', checkScreenSize);
         return () => window.removeEventListener('resize', checkScreenSize);
     }, []);
-
     const filteredProducts = products.filter(product => {
-        const categoryMatch = selectedCategory === 'Все товары' || product.category === selectedCategory;
-        const searchMatch = searchQuery === '' ||
+        const categoryMatch =
+            selectedCategory === 'Все товары' || product.category === selectedCategory;
+
+
+        const searchMatch =
+            searchQuery === '' ||
             product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
             product.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
             product.category.toLowerCase().includes(searchQuery.toLowerCase());
-        return categoryMatch && searchMatch;
+
+
+        const saleMatch =
+            !location.state?.showSaleOnly || product.isSale === true;
+
+        return categoryMatch && searchMatch && saleMatch;
     });
 
-    const addToCart = (product) => {
-         const quantity = quantities[product.id] || 1;
-        setCart(prevCart => {
-            const existingItem = prevCart.find(item => item.id === product.id);
-            if (existingItem) {
-                return prevCart.map(item =>
-                    item.id === product.id
-                        ? { ...item, quantity: item.quantity + quantity }
-                        : item
-                );
-            }
-            return [...prevCart, { ...product, quantity }];
-        });
 
-        setQuantities(prev => ({ ...prev, [product.id]: 1 }));
-    };
 
     const removeFromCart = (productId) => {
-         setCart(prevCart => prevCart.filter(item => item.id !== productId));
+        setCart(prevCart => prevCart.filter(item => item.id !== productId));
     };
 
-   
+
 
     const updateQuantity = (productId, newQuantity) => {
-         if (newQuantity <= 0) {
-            removeFromCart(productId);
-            return;}
-        // } else (newQuantity >= 1) {
-        //     setQuantities(prev => ({ ...prev, [productId]: newQuantity }));
-        // };
+        if (newQuantity < 1) return;
+
+
+        setQuantities(prev => ({
+            ...prev,
+            [productId]: newQuantity
+        }));
+
 
         setCart(prevCart =>
             prevCart.map(item =>
@@ -563,21 +589,25 @@ export default function ProductCard({ searchQuery = '' }) {
         );
     };
 
-   
+
+
 
     const buyNow = (product) => {
         const quantity = quantities[product.id] || 1;
-        const totalPrice = product.price * quantity;
-        const message = `Здравствуйте! Хочу купить: ${product.name} - ${quantity} шт. Общая стоимость: ${totalPrice} сом`;
+        const message = `Здравствуйте! Хочу заказать:\n\n${product.name} - ${quantity} шт. (${(product.price * quantity).toLocaleString()} сом)\n\nИтого: ${(product.price * quantity).toLocaleString()} сом`;
+
         const whatsappUrl = `https://wa.me/996500550158?text=${encodeURIComponent(message)}`;
         window.open(whatsappUrl, '_blank');
     };
 
+
+
+
     const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     const cartItemsCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-    
-          const CartModal = () => (
+
+    const CartModal = () => (
         <div
             style={{
                 position: 'fixed',
@@ -706,46 +736,25 @@ export default function ProductCard({ searchQuery = '' }) {
                                                 }}
                                             >
                                                 <button
-                                                    onClick={() => updateCartQuantity(item.id, item.quantity - 1)}
-                                                    style={{
-                                                        background: '#e9ecef',
-                                                        border: 'none',
-                                                        borderRadius: '6px',
-                                                        width: '32px',
-                                                        height: '32px',
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        justifyContent: 'center',
-                                                        cursor: 'pointer'
+                                                    onClick={(e) => {
+                                                        e.preventDefault();
+                                                        e.stopPropagation();
+                                                        updateQuantity(item.id, (quantities[item.id] || 1) - 1);
                                                     }}
                                                 >
-                                                    <Minus size={14} />
+                                                    <Minus />
                                                 </button>
-                                                <span
-                                                    style={{
-                                                        fontSize: '16px',
-                                                        fontWeight: '600',
-                                                        minWidth: '20px',
-                                                        textAlign: 'center'
-                                                    }}
-                                                >
-                                                    {item.quantity}
-                                                </span>
+
+                                                <span>{quantities[item.id] || 1}</span>
+
                                                 <button
-                                                    onClick={() => updateCartQuantity(item.id, item.quantity + 1)}
-                                                    style={{
-                                                        background: '#e9ecef',
-                                                        border: 'none',
-                                                        borderRadius: '6px',
-                                                        width: '32px',
-                                                        height: '32px',
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        justifyContent: 'center',
-                                                        cursor: 'pointer'
+                                                    onClick={(e) => {
+                                                        e.preventDefault();
+                                                        e.stopPropagation();
+                                                        updateQuantity(item.id, (quantities[item.id] || 1) + 1);
                                                     }}
                                                 >
-                                                    <Plus size={14} />
+                                                    <Plus />
                                                 </button>
                                             </div>
                                             <span
@@ -834,11 +843,11 @@ export default function ProductCard({ searchQuery = '' }) {
             </div>
         </div>
     );
-    
+
 
     return (
-         <div
-        
+        <div
+
             style={{
                 maxWidth: '1920px',
                 margin: '0 auto',
@@ -846,8 +855,8 @@ export default function ProductCard({ searchQuery = '' }) {
                 backgroundColor: '#f8f9fa',
                 minHeight: '100vh'
             }}
-         >
-            {/* Header */}
+        >
+
             <div
                 style={{
                     display: 'flex',
@@ -861,7 +870,7 @@ export default function ProductCard({ searchQuery = '' }) {
                 <div>
                     <h1
                         style={{
-                            fontSize: isMobile ? '28px' : '36px',
+                            fontSize: isMobile ? '28px' : '54px',
                             fontWeight: '800',
                             color: '#2c3e50',
                             margin: 0,
@@ -872,7 +881,7 @@ export default function ProductCard({ searchQuery = '' }) {
                     </h1>
                     <p
                         style={{
-                            fontSize: isMobile ? '14px' : '16px',
+                            fontSize: isMobile ? '14px' : '30px',
                             color: '#7f8c8d',
                             margin: 0
                         }}
@@ -934,7 +943,7 @@ export default function ProductCard({ searchQuery = '' }) {
                 </button>
             </div>
 
-            {/* Categories - Only show on desktop/laptop */}
+
             {!isMobile && (
                 <div
                     style={{
@@ -987,7 +996,7 @@ export default function ProductCard({ searchQuery = '' }) {
             )}
 
 
-            {/* Mobile Category Filter */}
+
             {isMobile && (
                 <div style={{ marginBottom: '30px' }}>
                     <select
@@ -1013,7 +1022,7 @@ export default function ProductCard({ searchQuery = '' }) {
                 </div>
             )}
 
-            {/* Products Grid */}
+
             <div
                 style={{
                     display: 'grid',
@@ -1025,11 +1034,11 @@ export default function ProductCard({ searchQuery = '' }) {
                     margin: '0 auto'
                 }}
             >
-               
+
                 {filteredProducts.map((product) => (
                     <div
                         key={product.id}
-                         id={`product-${product.id}`}
+                        id={`product-${product.id}`}
                         style={{
                             background: 'white',
                             borderRadius: '20px',
@@ -1057,7 +1066,7 @@ export default function ProductCard({ searchQuery = '' }) {
                             }
                         }}
                     >
-                        {/* Badges */}
+
                         <div
                             style={{
                                 position: 'absolute',
@@ -1122,7 +1131,7 @@ export default function ProductCard({ searchQuery = '' }) {
                             )}
                         </div>
 
-                        {/* Product Image */}
+
                         <div
                             style={{
                                 height: isMobile ? '200px' : '240px',
@@ -1143,7 +1152,7 @@ export default function ProductCard({ searchQuery = '' }) {
                             />
                         </div>
 
-                        {/* Product Info */}
+
                         <div style={{ padding: isMobile ? '20px' : '24px' }}>
                             <h3
                                 style={{
@@ -1178,7 +1187,6 @@ export default function ProductCard({ searchQuery = '' }) {
                                 {product.description}
                             </p>
 
-                            {/* Price */}
                             <div
                                 style={{
                                     display: 'flex',
@@ -1225,7 +1233,7 @@ export default function ProductCard({ searchQuery = '' }) {
                                 )}
                             </div>
 
-                            {/* Quantity Controls */}
+
                             <div
                                 style={{
                                     display: 'flex',
@@ -1316,7 +1324,7 @@ export default function ProductCard({ searchQuery = '' }) {
                                 </button>
                             </div>
 
-                            {/* Action Buttons */}
+
                             <div
                                 style={{
                                     display: 'flex',
@@ -1341,7 +1349,7 @@ export default function ProductCard({ searchQuery = '' }) {
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         gap: '8px',
-                                        boxShadow: '0 6px 20px rgba(52, 152, 219, 0.3)'
+                                        boxShadow: '0 6px 20px rgba(52, 152, 219, 0.3)',
                                     }}
                                     onMouseOver={(e) => {
                                         if (!isMobile) {
@@ -1353,12 +1361,23 @@ export default function ProductCard({ searchQuery = '' }) {
                                         if (!isMobile) {
                                             e.target.style.transform = 'translateY(0)';
                                             e.target.style.boxShadow = '0 6px 20px rgba(52, 152, 219, 0.3)';
+
+                                            e.target.style.background = 'linear-gradient(135deg, #3498db 0%, #2980b9 100%)';
                                         }
+                                    }}
+                                    onMouseDown={(e) => {
+
+                                        e.target.style.background = 'linear-gradient(135deg, #2874a6 0%, #21618c 100%)';
+                                    }}
+                                    onMouseUp={(e) => {
+
+                                        e.target.style.background = 'linear-gradient(135deg, #3498db 0%, #2980b9 100%)';
                                     }}
                                 >
                                     <ShoppingCart size={isMobile ? 16 : 18} />
                                     В корзину
                                 </button>
+
 
                                 <button
                                     onClick={() => buyNow(product)}
@@ -1396,7 +1415,7 @@ export default function ProductCard({ searchQuery = '' }) {
                 ))}
             </div>
 
-            {/* Show message if no products found */}
+
             {filteredProducts.length === 0 && (
                 <div
                     style={{
@@ -1411,9 +1430,9 @@ export default function ProductCard({ searchQuery = '' }) {
                 </div>
             )}
 
-            
+            {showCart && <CartModal />}
         </div>
 
     );
-    
+
 }

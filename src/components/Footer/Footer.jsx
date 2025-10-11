@@ -31,10 +31,10 @@ export default function Footer() {
         fontFamily: 'Arial, sans-serif',
         color: '#213F74',
         boxSizing: 'border-box',
-        height: isLaptop ? 80 : 'auto',  // <-- Футердин бийиктиги
+        height: isLaptop ? 80 : 'auto', 
       }}
     >
-      {/* Лого + WhatsApp батырмасы */}
+     
       <div
         style={{
           display: 'flex',
@@ -55,7 +55,7 @@ export default function Footer() {
           }}
         />
 
-        {/* WhatsApp */}
+        
         <a
           href="https://wa.me/996500550158"
           target="_blank"
@@ -73,7 +73,7 @@ export default function Footer() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            height: isMobileOrTablet ? 40 : 50, // батырманын бийиктиги
+            height: isMobileOrTablet ? 40 : 50, 
             lineHeight: 1,
             cursor: 'pointer',
           }}
@@ -82,7 +82,7 @@ export default function Footer() {
         </a>
       </div>
 
-      {/* Адрес жана Телефон блогу */}
+      
       <div
         style={{
           display: 'flex',

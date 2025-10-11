@@ -10,29 +10,29 @@ function Catalog() {
   const handleProductClick = (product) => {
     console.log('Catalog.jsx: handleProductClick чакырылды', product.name);
     
-    // Издөөнү тазала
+    
     setSearchQuery('');
     
-    // Товарга scroll кыл
+    
     setTimeout(() => {
       const productElement = document.getElementById(`product-${product.id}`);
       console.log('Элемент табылды:', productElement);
       
       if (productElement) {
-        // Барактын башына scroll
+       
         window.scrollTo({
           top: 0,
           behavior: 'smooth'
         });
         
-        // Анан товарга scroll
+       
         setTimeout(() => {
           productElement.scrollIntoView({ 
             behavior: 'smooth', 
             block: 'center' 
           });
           
-          // Highlight эффекти
+        
           productElement.style.transition = 'all 0.3s ease';
           productElement.style.border = '3px solid #3498db';
           productElement.style.transform = 'scale(1.02)';

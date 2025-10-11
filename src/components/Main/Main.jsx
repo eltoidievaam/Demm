@@ -9,7 +9,7 @@ const Main = () => {
     const [isTablet, setIsTablet] = useState(false);
     const navigate = useNavigate();
 
-    // Screen size detection
+   
     useEffect(() => {
         const checkScreenSize = () => {
             const width = window.innerWidth;
@@ -22,7 +22,7 @@ const Main = () => {
         return () => window.removeEventListener('resize', checkScreenSize);
     }, []);
 
-    // Данные для категорий
+   
     const categories = [
         {
             id: 1,
@@ -40,17 +40,17 @@ const Main = () => {
         },
         {
             id: 3,
-            title: "Душевые стойки",
+            title: "Мойки",
             image: "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80",
             route: "/catalog",
-            category: "Душевые стойки"
+            category: "Мойки"
         },
         {
             id: 4,
-            title: "Изливы",
-            image: "https://images.unsplash.com/photo-1554995207-c18c203602cb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80",
+            title: "Унитазы",
+            image: "https://avatars.mds.yandex.net/i?id=a744ac99f14a6d3ab00c1ac2669b99a9ec49728f-12420722-images-thumbs&n=13",
             route: "/catalog",
-            category: "Смесители"
+            category: "Унитазы"
         },
         {
             id: 5,
@@ -61,7 +61,7 @@ const Main = () => {
         }
     ];
 
-    // Данные для слайдера - используем оригинальные изображения
+    
     const slides = [
         { id: 1, title: "Изысканные смесители", subtitle: "для вашего интерьера", description: "Гарантируем высочайшую безопасность и надежность в соответствии с международными стандартами качества", image: "https://avatars.mds.yandex.net/get-altay/2812564/2a0000017490a303cf011281505ff346c57e/XXL_height" },
         { id: 2, title: "Изысканные смесители", subtitle: "для вашего интерьера", description: "Гарантируем высочайшую безопасность и надежность в соответствии с международными стандартами качества", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920&h=800&fit=crop" },
@@ -71,7 +71,7 @@ const Main = () => {
         { id: 6, title: "Изысканные смесители", subtitle: "для вашего интерьера", description: "Гарантируем высочайшую безопасность и надежность в соответствии с международными стандартами качества", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920&h=800&fit=crop" }
     ];
 
-    // Автоматическая смена слайдов
+   
     useEffect(() => {
         const interval = setInterval(() => {
             setCurrentSlide((prev) => (prev + 1) % slides.length);
@@ -79,7 +79,7 @@ const Main = () => {
         return () => clearInterval(interval);
     }, [slides.length]);
 
-    // Обработка свайпов
+   
     const minSwipeDistance = 50;
 
     const onTouchStart = (e) => {
@@ -116,14 +116,51 @@ const Main = () => {
     };
 
     const handleCategoryClick = (category) => {
-        // Navigate to catalog with category filter
         navigate('/catalog', { state: { selectedCategory: category } });
     };
 
+    
+
     const handlePromotionClick = () => {
-        // Navigate to catalog with sale filter
-        navigate('/catalog', { state: { showSaleOnly: true } });
-    };
+    navigate('/catalog', { state: { showSaleOnly: true } });
+};
+
+    {categories.map((category) => (
+    <div
+        key={category.id}
+        onClick={() => handleCategoryClick(category.category)} 
+        style={{
+            position: 'relative',
+            borderRadius: '16px',
+            overflow: 'hidden',
+            cursor: 'pointer',
+        }}
+    >
+        <img
+            src={category.image}
+            alt={category.title}
+            style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+            }}
+        />
+        <div
+            style={{
+                position: 'absolute',
+                bottom: '20px',
+                left: '20px',
+                color: '#fff',
+                fontSize: '24px',
+                fontWeight: 'bold',
+                textShadow: '1px 1px 3px rgba(0,0,0,0.5)'
+            }}
+        >
+            {category.title}
+        </div>
+    </div>
+))}
+
 
     const getResponsiveStyles = () => ({
         container: {
@@ -237,7 +274,7 @@ const Main = () => {
         <div style={styles.container}>
             <div style={styles.maxWidthContainer}>
 
-                {/* Hero Section со слайдером */}
+               
                 <div
                     style={styles.heroSection}
                     onTouchStart={onTouchStart}
@@ -299,7 +336,7 @@ const Main = () => {
                         ))}
                     </div>
 
-                    {/* Индикаторы */}
+                   
                     {!isMobile && (
                         <div style={{
                             position: 'absolute',
@@ -328,7 +365,7 @@ const Main = () => {
                         </div>
                     )}
 
-                    {/* Стрелки - только на десктопе */}
+                   
                     {!isMobile && !isTablet && (
                         <>
                             <button
@@ -383,14 +420,14 @@ const Main = () => {
                     )}
                 </div>
 
-                {/* Секция категорий */}
+             
                 <div style={styles.categoriesSection}>
                     <div style={styles.categoriesGrid}>
                         {categories.map((category, index) => {
                             let gridStyles = {};
                             
                             if (!isMobile && !isTablet) {
-                                // Desktop grid positioning
+                              
                                 switch(index) {
                                     case 0: gridStyles = { gridColumn: '1', gridRow: '1' }; break;
                                     case 1: gridStyles = { gridColumn: '2', gridRow: '1',  width: '526px' }; break;
@@ -474,7 +511,7 @@ const Main = () => {
                     </div>
                 </div>
 
-                {/* Секция актуальных акций */}
+               
                 <div style={styles.promotionsSection}>
                     <div style={{
                         width: '100%',
@@ -523,7 +560,7 @@ const Main = () => {
                     </div>
 
                     <div style={styles.promotionsGrid}>
-                        {/* Скидка 15% на все смесители */}
+                       
                         <div
                             onClick={handlePromotionClick}
                             style={{
@@ -590,7 +627,7 @@ const Main = () => {
                             </div>
                         </div>
 
-                        {/* Осенняя распродажа */}
+                       
                         <div
                             onClick={handlePromotionClick}
                             style={{
@@ -657,7 +694,7 @@ const Main = () => {
                             </div>
                         </div>
 
-                        {/* Душевые системы по выгодным ценам */}
+                       
                         <div
                             onClick={handlePromotionClick}
                             style={{
@@ -726,10 +763,10 @@ const Main = () => {
                     </div>
                 </div>
 
-                {/* Секция О компании */}
+             
                 <div style={styles.aboutSection}>
                     <div style={styles.aboutGrid}>
-                        {/* Левая часть - изображение */}
+                    
                         <div style={{
                             position: 'relative',
                             display: 'flex',
@@ -749,7 +786,7 @@ const Main = () => {
                             />
                         </div>
 
-                        {/* Правая часть - текстовое содержимое */}
+                      
                         <div style={{
                             padding: isMobile ? '30px 20px' : '40px',
                             backgroundColor: '#ffffff',

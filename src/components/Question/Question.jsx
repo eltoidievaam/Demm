@@ -33,7 +33,7 @@ const Question = () => {
       return;
     }
 
-    const message = `Здравствуйте, у меня есть вопросы. Меня зовут ${formData.name}, мой номер телефона: ${formData.phone}`;
+    const message = `Здравствуйте, у меня есть вопросы. `;
     const whatsappUrl = `https://wa.me/996500550158?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
 
@@ -61,7 +61,7 @@ const Question = () => {
   }}
 >
 
-      {/* Темный overlay */}
+    
       <div
         style={{
           position: 'absolute',
@@ -72,7 +72,7 @@ const Question = () => {
         }}
       />
 
-      {/* Контент */}
+     
       <div
         style={{
           position: 'relative',
@@ -110,7 +110,7 @@ const Question = () => {
           ответим на все вопросы и предоставим консультацию по ассортименту.
         </p>
 
-        {/* Форма */}
+      
         <form onSubmit={handleSubmit}>
           <div
             style={{
@@ -161,7 +161,7 @@ const Question = () => {
             />
           </div>
 
-          {/* Чекбокс */}
+        
           <div
             style={{
               display: 'flex',
@@ -198,7 +198,7 @@ const Question = () => {
             </label>
           </div>
 
-          {/* Кнопка */}
+         
           <div style={{ textAlign: isMobile ? 'center' : 'left' }}>
             <button
               type="submit"

@@ -1,9 +1,16 @@
 import React from 'react'
+import ProductCard from '../../components/ProductCard/ProductCard'
+import Header from '../../components/Header/Header'
+import Footer from '../../components/Footer/Footer'
+import Question from '../../components/Question/Question'
 
-const Promotions = () => {
+export default function Promotions  () {
   return (
-    <div>Promotions</div>
+    <div>
+       <Header/>
+      <ProductCard showSaleOnly={true} />
+      <Question/>
+      <Footer/>
+    </div>
   )
 }
-
-export default Promotions
